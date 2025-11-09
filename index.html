@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Untitled</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>学校からの脱出ゲーム</title>
+<style>
+body {
+  font-family: "Noto Sans JP", sans-serif;
+  background-color: #eef2f3;
+  text-align: center;
+  padding: 20px;
+}
+h1 {
+  color: #2c3e50;
+}
+.story {
+  background-color: #fff;
+  border: 2px solid #555;
+  border-radius: 8px;
+  padding: 15px;
+  max-width: 500px;
+  margin: 0 auto 20px;
+}
+.room {
+  border: 2px solid #555;
+  padding: 15px;
+  margin: 15px auto;
+  background-color: #fff;
+  border-radius: 8px;
+  max-width: 500px;
+}
+input[type=text] {
+  padding: 5px;
+  width: 150px;
+}
+button {
+  padding: 6px 10px;
+  margin-top: 5px;
+  cursor: pointer;
+}
+.keyword {
+  color: green;
+  font-weight: bold;
+}
+.hidden {
+  display: none;
+}
+#final {
+  border-top: 3px dashed #888;
+  margin-top: 30px;
+  padding-top: 15px;
+}
+</style>
+</head>
+<body>
+
+<h1>🏫 学校からの脱出</h1>
+
+<div class="story" id="story">
+  <p>あなたは学校に閉じ込められてしまった！</p>
+  <p>校内の各部屋にある「謎」を解き、キーワードを集めれば、最後の扉が開くらしい…</p>
+  <p>【注意】回答はすべてひらがなで書いてください</p>
+  <button onclick="startGame()">ゲームを始める</button>
+</div>
+
+<div id="game" class="hidden">
+
+<p>🔑 4つの部屋の謎を解いて、キーワードを集めよう！</p>
+
+<!-- 音楽室 -->
+<div class="room" id="music">
+  <h2>🎵 音楽室の謎</h2>
+  <p>ピアノを弾くときに使う体の部分は？（ひらがな2文字）</p>
+  <input type="text" id="ans1" placeholder="ひらがなで">
+  <button onclick="checkAnswer(1)">答える</button>
+  <p class="keyword hidden" id="key1">キーワード：<b>お</b></p>
+</div>
+
+<!-- 職員室 -->
+<div class="room" id="teacher">
+  <h2>🧑‍🏫 職員室の謎</h2>
+  <p>職員室で、先生が出席簿や書類を置き、座って仕事をする家具は何？（ひらがな3文字）</p>
+  <input type="text" id="ans2">
+  <button onclick="checkAnswer(2)">答える</button>
+  <p class="keyword hidden" id="key2">キーワード：<b>は</b></p>
+</div>
+
+<!-- 教室 -->
+<div class="room" id="classroom">
+  <h2>📚 教室の謎</h2>
+  <p>チョークで文字を書く場所は？（ひらがな4文字）</p>
+  <input type="text" id="ans3">
+  <button onclick="checkAnswer(3)">答える</button>
+  <p class="keyword hidden" id="key3">キーワード：<b>よ</b></p>
+</div>
+
+<!-- 校庭 -->
+<div class="room" id="schoolyard">
+  <h2>⚽ 校庭の謎</h2>
+  <p>サッカーや運動で足で蹴るものは？（ひらがな3文字）</p>
+  <input type="text" id="ans4">
+  <button onclick="checkAnswer(4)">答える</button>
+  <p class="keyword hidden" id="key4">キーワード：<b>う</b></p>
+</div>
+
+<!-- 最後の問題 -->
+<div id="final" class="hidden">
+  <h2>🚪 最後の扉</h2>
+  <p>集めたキーワードを順番に並べて、言葉を作ろう！</p>
+  <p>（ヒント：朝、先生が言う言葉）</p>
+  <input type="text" id="finalAns" placeholder="ひらがなで">
+  <button onclick="checkFinal()">脱出！</button>
+  <p id="result"></p>
+</div>
+
+</div>
+
+<script>
+// カタカナ→ひらがな変換
+function toHiragana(str) {
+  return str.replace(/[\u30A1-\u30F6]/g, ch =>
+    String.fromCharCode(ch.charCodeAt(0) - 0x60)
+  ).replace(/ー/g, "");
+}
+
+// 正答データ
+const correctAnswers = {
+  1: ["ゆび"],        // 音楽室
+  2: ["つくえ"],      // 職員室
+  3: ["こくばん"],    // 教室
+  4: ["ぼーる","ぼおる","ぼる"] // 校庭
+};
+
+// 各部屋が解けたか
+let solved = [false, false, false, false];
+
+function startGame() {
+  document.getElementById("story").classList.add("hidden");
+  document.getElementById("game").classList.remove("hidden");
+}
+
+function checkAnswer(num) {
+  const input = toHiragana(document.getElementById(`ans${num}`).value.trim());
+  const answers = correctAnswers[num];
+
+  if (answers.includes(input)) {
+    document.getElementById(`key${num}`).classList.remove("hidden");
+    solved[num - 1] = true;
+    alert("正解！");
+  } else {
+    alert("違うよ！");
+  }
+
+  if (solved.every(v => v)) {
+    document.getElementById("final").classList.remove("hidden");
+  }
+}
+
+function checkFinal() {
+  const input = toHiragana(document.getElementById("finalAns").value.trim());
+  if (input === "おはよう") {
+    document.getElementById("result").innerHTML = "🎉 脱出成功！おめでとう！";
+  } else {
+    document.getElementById("result").innerHTML = "まだ何かが違うようだ…";
+  }
+}
+</script>
+
+</body>
+</html>
+    
+  </body>
+  
+</html>
